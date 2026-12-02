@@ -1,0 +1,31 @@
+# Python 3.12 (venv en .venv). MLX aún no publica wheels estables para 3.14.
+#   .venv/bin/pip install -r requirements.txt
+
+# Captura y utilidades
+sounddevice>=0.5
+numpy>=2.0
+pyyaml>=6.0
+pynput>=1.8
+
+# Inyección de texto (NSPasteboard) y barra de menú
+pyobjc-framework-Cocoa>=10.0
+rumps>=0.4
+
+# STT por defecto. Arrastra torch (~2 GB) como dependencia dura; en este
+# proyecto torch se aprovecha igual para el VAD, así que no es peso muerto.
+mlx-whisper>=0.4
+
+# VAD: obligatorio, no opcional. Whisper alucina sobre silencio y sus umbrales
+# internos no lo detectan (no_speech_prob = 0.000 sobre ceros exactos). Silero
+# es el único filtro que corta esas alucinaciones. Ver dictado/vad.py.
+silero-vad>=5.1
+
+# Motor alternativo "rápido" del menú (~70 ms vs ~240 ms por dictado).
+# OJO: traduce el español al inglés en audio largo — ver stt/whisper_mlx.py.
+parakeet-mlx>=0.5
+
+# Reuniones: FLAC de los WAV tras el acta, y separación de hablantes.
+soundfile>=0.12
+senko>=0.1
+
+# La limpieza con LLM no necesita dependencia: urllib de stdlib contra Ollama.

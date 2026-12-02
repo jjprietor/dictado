@@ -1,0 +1,25 @@
+{
+  "_comment": "Copia este archivo a vocabulary.json (no se versiona) y pon tus términos. 'replacements': reemplazo literal, sin distinguir mayúsculas. 'terms': vocabulario que se corrige por similitud fonética/ortográfica (≥4 caracteres).",
+  "replacements": {
+    "git hub": "GitHub",
+    "pull request": "pull request",
+    "java script": "JavaScript",
+    "type script": "TypeScript",
+    "post gres": "Postgres",
+    "nav bar": "navbar",
+    "open ai": "OpenAI"
+  },
+  "terms": [
+    "standup",
+    "deployment",
+    "backend",
+    "frontend",
+    "Kubernetes",
+    "PostgreSQL",
+    "GraphQL",
+    "endpoint",
+    "rollback",
+    "MercadoPago",
+    "navbar"
+  ]
+}

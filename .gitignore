@@ -1,0 +1,21 @@
+# Entorno y builds
+.venv/
+__pycache__/
+*.pyc
+bin/
+assets/AppIcon.iconset/
+assets/preview-*.png
+
+# Datos personales: nunca al repo
+recordings/
+meetings/
+vocabulary.json
+config.local.yaml
+state.yaml
+local.env
+
+# Estado de ejecución
+.dictado.lock
+.dictado-status
+*.log
+.DS_Store

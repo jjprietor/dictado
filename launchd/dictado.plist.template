@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Arranca Dictado.app al login, vía LaunchServices.
+  Plantilla: scripts/install_launchd.sh sustituye __LABEL__ por DICTADO_BUNDLE_ID.
+  El log de la app está en ~/Library/Logs/Dictado.log.
+
+  Por qué `open -W -a` y no el binario del bundle directamente: los permisos de
+  TCC (Micrófono, Accesibilidad, Monitorización de entrada) se asocian al
+  proceso responsable. Ejecutando el binario a pelo, el responsable es launchd
+  y macOS acaba pidiendo los permisos para "Python"; lanzándolo con `open`, el
+  responsable es el bundle y quedan a nombre de "Dictado" — que es lo que se
+  ve en Ajustes y lo que sobrevive a recompilar. Es la misma lección que ya
+  costó aprender con DictadoTap.app (ver dictado/sysaudio.py).
+
+  `-W` hace que `open` espere a que la app termine, para que launchd pueda
+  seguir el proceso y relanzarlo con KeepAlive. Sin -W, open volvería enseguida
+  y launchd relanzaría en bucle.
+-->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>__LABEL__</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/usr/bin/open</string>
+        <string>-W</string>
+        <string>-a</string>
+        <string>/Applications/Dictado.app</string>
+    </array>
+    <key>RunAtLoad</key>
+    <true/>
+    <key>KeepAlive</key>
+    <dict>
+        <key>SuccessfulExit</key>
+        <false/>
+    </dict>
+    <key>StandardOutPath</key>
+    <string>/tmp/dictado-launchd.log</string>
+    <key>StandardErrorPath</key>
+    <string>/tmp/dictado-launchd.log</string>
+    <key>LimitLoadToSessionType</key>
+    <string>Aqua</string>
+    <key>ProcessType</key>
+    <string>Interactive</string>
+</dict>
+</plist>

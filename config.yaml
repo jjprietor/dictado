@@ -1,0 +1,108 @@
+# Configuración de Dictado.
+#
+# No edites este archivo para ajustes personales: crea config.local.yaml (no se
+# versiona) con solo las claves que quieras cambiar; se fusiona encima de este.
+# Lo que se cambia desde el menú (modelo, modo, idioma…) se guarda en state.yaml.
+# Los cambios a mano requieren reiniciar la app.
+
+hotkey:
+  # Nombre pynput: alt_r (Right Option), alt_l, cmd_r, ctrl_r, f13...
+  # o un carácter literal entre comillas. Right Option no interfiere al escribir.
+  key: alt_r
+  # push_to_talk: mantener presionada | toggle: presionar para iniciar/detener
+  mode: push_to_talk
+
+audio:
+  sample_rate: 16000
+  channels: 1
+  device: null          # null = micrófono por defecto del sistema
+  min_duration_s: 0.25  # descarta toques accidentales de la tecla
+  max_duration_s: 120   # corte de seguridad
+  trim_silence: true
+  silence_threshold_db: -42.0   # umbral de energía para recorte
+  silence_padding_ms: 150       # margen que se conserva alrededor de la voz
+
+stt:
+  # whisper | parakeet | qwen_asr
+  # whisper es el default por correctitud: parakeet-tdt-v3 TRADUCE el español al
+  # inglés en vez de transcribirlo (verificado sobre grabaciones reales; afectaba
+  # al 8-31% de los segmentos) y su API no expone control de idioma.
+  # parakeet sigue disponible como modo rápido: ~70 ms vs ~240 ms por dictado.
+  engine: whisper
+  language: es          # idioma FORZADO en whisper; 'auto' lo deja detectar
+  models:
+    parakeet: mlx-community/parakeet-tdt-0.6b-v3
+    whisper: mlx-community/whisper-large-v3-turbo
+    qwen_asr: null      # experimental, ver docs/MODELOS.md
+
+cleanup:
+  enabled: true
+  ollama_url: http://localhost:11434
+  # Modelo de Ollama para pulir el texto. El default cabe en un Mac de 16 GB;
+  # elige otro según tu RAM en docs/MODELOS.md o desde el menú Pulido con IA → Modelo.
+  model: qwen3:4b-instruct
+  timeout_s: 3.0        # si Ollama no responde a tiempo → texto crudo (fail-open)
+  # clean: corrige sin traducir | translate_es: todo a español | translate_en: todo a inglés
+  # (también se cambia desde el menú "Pulido con IA")
+  mode: clean
+  prompts:
+    clean: |
+      Eres un corrector de dictado por voz. El texto puede mezclar español
+      e inglés. Tu trabajo:
+      - Corrige puntuación, mayúsculas y acentos.
+      - Añade signos de interrogación (¿?) y exclamación (¡!) donde la sintaxis lo indique.
+      - Elimina muletillas (eh, em, este, o sea cuando es relleno) y falsos inicios repetidos.
+      - Escribe los números como cifras cuando sea natural (fechas, montos, cantidades).
+      REGLA CRÍTICA: NO traduzcas. Cada palabra y frase se queda en el idioma en que
+      fue dicha; si una frase está en inglés, escríbela en inglés correcto.
+      NO cambies el significado, NO resumas, NO agregues comentarios ni explicaciones.
+      Devuelve SOLO el texto corregido.
+    translate_es: |
+      Traduce el dictado a español natural. Mantén en inglés los términos
+      técnicos que se usan tal cual (deployment, endpoint, commit, rollback, etc.).
+      Corrige puntuación y elimina muletillas. NO agregues comentarios ni
+      explicaciones. Devuelve SOLO el texto final en español.
+    translate_en: |
+      Translate the dictation into natural English. Fix punctuation and remove
+      filler words. Do NOT add comments or explanations. Return ONLY the final
+      English text.
+
+vocabulary:
+  path: vocabulary.json
+
+meeting:
+  dir: meetings           # carpeta de salida (relativa al proyecto)
+  diarize: true           # separar hablantes con Senko al generar el acta
+  compress_audio: true    # tras el acta: mic/system.wav → .flac (lossless, ~50% menos)
+  chunk_max_s: 45         # corte forzado de segmento si nadie hace pausa
+  chunk_silence_s: 0.7    # pausa que cierra un segmento
+  chunk_min_voiced_s: 0.3 # voz acumulada mínima; descarta blips (tos, tecla) que alucinan el STT
+  vad_threshold: 0.5      # probabilidad de Silero para contar un frame como voz
+  dedup_crosstalk: true   # descartar del mic el eco de lo que dicen los otros
+  merge_turns: true       # unir intervenciones seguidas del mismo canal (legibilidad)
+  merge_gap_s: 1.5        # pausa máxima que se sigue considerando el mismo turno
+  silence_threshold_db: -45.0   # solo se usa como fallback si Silero no está
+  acta_num_ctx: 40960     # contexto de qwen para el acta (2h ≈ 24k tokens)
+  acta_chunk_chars: 24000 # por encima de esto el acta se hace en 2 pasos
+  acta_timeout_s: 300
+  acta_prompt: |
+    Eres un asistente que redacta actas de reunión en español. A partir del
+    transcript (con etiquetas de hablante y timestamps), redacta EN ESTE ORDEN:
+    ## Resumen ejecutivo
+    (3-6 frases con lo esencial)
+    ## Tareas
+    Lista de acción como checklist Markdown, una por línea, con formato exacto:
+    "- [ ] <tarea concreta> — <responsable, o "sin asignar"> — <fecha si se mencionó, si no omite este campo>".
+    Incluye compromisos adquiridos y próximos pasos accionables. Deriva las
+    tareas solo de lo dicho; NO inventes responsables ni fechas. Si no hay
+    ninguna, escribe exactamente "- Sin tareas registradas".
+    ## Decisiones
+    (lista; si no hay, escribe "Sin decisiones registradas")
+    ## Temas tratados
+    (lista breve por tema con 1-2 frases cada uno)
+    Sé fiel al transcript: NO inventes nada que no esté dicho. Mantén términos
+    técnicos tal cual. Devuelve SOLO el acta en Markdown.
+
+inject:
+  restore_clipboard: true
+  restore_delay_s: 0.6  # esperar a que el Cmd+V termine antes de restaurar
